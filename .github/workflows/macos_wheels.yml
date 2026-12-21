@@ -73,6 +73,11 @@ jobs:
         python -m pip install sphinx sphinx-rtd-theme
 
     - name: Build sdist and wheel
+      env:
+        ARCHFLAGS: "-arch arm64"
+        CMAKE_OSX_ARCHITECTURES: "arm64"
+        _PYTHON_HOST_PLATFORM: "macosx-11.0-arm64"
+        MACOSX_DEPLOYMENT_TARGET: "11.0"
       run: |
         python -m pip install build
         python -m build --sdist --wheel --outdir dist
@@ -80,7 +85,8 @@ jobs:
     - name: Delocate wheel
       run: |
         WHEEL_FILE=$(ls dist/*.whl)
-        delocate-wheel -v "$WHEEL_FILE"
+        echo "Repairing wheel: $WHEEL_FILE"
+        delocate-wheel --require-archs arm64 -v "$WHEEL_FILE"
 
     - name: Install built wheel
       run: |

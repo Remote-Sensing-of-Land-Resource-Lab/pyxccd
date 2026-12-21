@@ -30,7 +30,7 @@ jobs:
     strategy:
       matrix: 
         cibw-only: ${{ fromJson(needs.generate_linux_cibw_list.outputs.cibw-list) }}
-        os: [ubuntu-latest]
+        os: [ubuntu-24.04]
         arch: [auto]
     steps:
     - name: Checkout source
@@ -79,7 +79,7 @@ jobs:
       matrix: 
         cibw-only: ${{ fromJson(needs.generate_linux_cibw_list.outputs.cibw-list) }}
         install-extras: ["tests,optional,headless", "tests-strict,runtime-strict,headless-strict"] # 
-        os: [ubuntu-latest]
+        os: [ubuntu-24.04]
         arch: [auto]
     steps:
     - name: Checkout source
