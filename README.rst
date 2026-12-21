@@ -221,8 +221,9 @@ Technical details and performance: `pyxccd paper <https://eartharxiv.org/reposit
 If you make use of the algorithms in this repo (or to read more about them),
 please cite (/see) the relevant publications from the following list:
 
-`[PYXCCD] <https://eartharxiv.org/repository/view/12261/>`_
-Ye, S., & Hu, Y. (2026). Efficient continuous land change monitoring with pyxccd and S-CCD 2.0.
+`[PYXCCD] <https://www.sciencedirect.com/science/article/pii/S2666017226001987>`_
+Ye, S., Hu, Y., & Chu, T. (2026). Efficient continuous land change monitoring with 
+pyxccd and S-CCD 2.0. Science of Remote Sensing, 100560.
 
 `[S-CCD] <https://www.sciencedirect.com/science/article/pii/S003442572030540X>`_
 Ye, S., Rogan, J., Zhu, Z., & Eastman, J. R. (2021). A near-real-time
@@ -268,40 +269,43 @@ approach for monitoring forest disturbance using Landsat time series:
 Stochastic continuous change detection. *Remote Sensing of Environment*,
 **252**, 112167.
 
+7. Ye, S., Hu, Y., & Chu, T. (2026). Efficient continuous land change monitoring 
+with pyxccd and S-CCD 2.0.*Science of Remote Sensing*, 100560.
+
 
 **Applications and Studies by Other Researchers:**
 
-7. Schiller, C., & Fassnacht, F. E. (2026). Comparative study of near real-time
+8. Schiller, C., & Fassnacht, F. E. (2026). Comparative study of near real-time
 monitoring algorithms for early detection of bark beetle infestations in
 Germany with Sentinel-2. *European Journal of Remote Sensing*, 59(1),
 2662660.
 
-8. Schraik, D., Ursin, A., & Packalen, P. (2026). Detection of non-stand-replacing
+9. Schraik, D., Ursin, A., & Packalen, P. (2026). Detection of non-stand-replacing
 cuttings using satellite image time series with a Kalman filter. *IEEE Journal
 of Selected Topics in Applied Earth Observations and Remote Sensing*.
 
-9. Wang, S., & Wang, L. (2026). Quantifying high spatiotemporal impervious surface
+10. Wang, S., & Wang, L. (2026). Quantifying high spatiotemporal impervious surface
 change with time series PlanetScope imagery. *Remote Sensing Applications:
 Society and Environment*, 101890.
 
-10. Hong, F., Hedges, S. B., Yang, Z., Suh, J. W., Qiu, S., Timyan, J., & Zhu, Z.
+11. Hong, F., Hedges, S. B., Yang, Z., Suh, J. W., Qiu, S., Timyan, J., & Zhu, Z.
 (2025). Decoding primary forest changes in Haiti and the Dominican Republic
 using Landsat time series. *Remote Sensing of Environment*, **318**, 114590.
 
-11. Abdallah, M., Ali, E., Ding, X., & Wu, S. (2025). An improved COLD approach
+12. Abdallah, M., Ali, E., Ding, X., & Wu, S. (2025). An improved COLD approach
 for monitoring construction dynamics using HLS and LULC data: A case study in
 the New Capital of Egypt. *ISPRS Annals of the Photogrammetry, Remote Sensing
 and Spatial Information Sciences*, 3--10.
 
-12. Healey, N. C., Barber, C. P., Smith, K., Mital, R., Brown, J. F., & Robison,
+13. Healey, N. C., Barber, C. P., Smith, K., Mital, R., Brown, J. F., & Robison,
 C. (2025). Resiliency of land change monitoring efforts to input data
 resampling. *Frontiers in Remote Sensing*, **6**, 1570580.
 
-13. Suh, J. W., Zhu, Z., & Zhao, Y. (2024). Monitoring construction changes using
+14. Suh, J. W., Zhu, Z., & Zhao, Y. (2024). Monitoring construction changes using
 dense satellite time series and deep learning. *Remote Sensing of Environment*,
 **309**, 114207.
 
-14. Mota, F. B. D. S., Ferreira, K. R., & Escada, M. I. S. (2024). Evaluating
+15. Mota, F. B. D. S., Ferreira, K. R., & Escada, M. I. S. (2024). Evaluating
 forest disturbance detection methods based on satellite image time series for
 Amazon deforestation alerts. *The International Archives of the
 Photogrammetry, Remote Sensing and Spatial Information Sciences*, **48**,

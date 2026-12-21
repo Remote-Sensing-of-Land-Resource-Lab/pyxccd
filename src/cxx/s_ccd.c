@@ -49,7 +49,7 @@ int sccd(
     output_nrtmodel *nrt_model,          /* O: nrt model structure for SCCD results    */
     int *num_obs_queue,                  /* O: the number of multispectral observations    */
     output_nrtqueue *obs_queue,          /* O: multispectral observations in queue    */
-    short int *min_rmse,                 /* O: adjusted rmse for the pixel    */
+    short int *min_rmse,                 /* I/O: per-band minimum RMSE baseline */
     int conse,                           /* I: consecutive observation number for change detection   */
     bool b_c2,                           /* I: a temporal parameter to indicate if collection 2. C2 needs ignoring thermal band due to the current low quality  */
     bool output_anomaly,                 /* I: output anomaly break for training purpose  */
@@ -65,7 +65,8 @@ int sccd(
     int64_t *state_days,
     double *states_ensemble, /* O: states records for blue band */
     bool fitting_coefs,
-    double lambda)
+    double lambda,
+    bool min_rmse_global) /* I: true = all available observations; false = initialization window */
 {
     int clear_sum = 0;  /* Total number of clear cfmask pixels          */
     int water_sum = 0;  /* counter for cfmask water pixels.             */
@@ -245,7 +246,7 @@ int sccd(
         if (n_clr > n_clr_record)
         {
 
-            result = sccd_standard(clrx, clry, &n_clr, tcg, rec_cg, num_fc, nrt_mode, nrt_model, num_obs_queue, obs_queue, min_rmse, conse, output_anomaly, rec_cg_anomaly, num_fc_anomaly, anomaly_tcg, anomaly_conse, anomaly_interval, predictability_tcg, b_output_state, &n_coefs_records, coefs_records, fitting_coefs, lambda);
+            result = sccd_standard(clrx, clry, &n_clr, tcg, rec_cg, num_fc, nrt_mode, nrt_model, num_obs_queue, obs_queue, min_rmse, conse, output_anomaly, rec_cg_anomaly, num_fc_anomaly, anomaly_tcg, anomaly_conse, anomaly_interval, predictability_tcg, b_output_state, &n_coefs_records, coefs_records, fitting_coefs, lambda, min_rmse_global);
         }
     }
     else
@@ -2579,7 +2580,7 @@ int sccd_standard(
     output_nrtmodel *nrt_model, /* O: nrt records    */
     int *num_obs_queue,         /* O: the number of multispectral observations    */
     output_nrtqueue *obs_queue, /* O: multispectral observations in queue    */
-    short int *min_rmse,        /* O: adjusted rmse for the pixel    */
+    short int *min_rmse,        /* I/O: per-band minimum RMSE baseline */
     int conse,
     bool output_anomaly,
     Output_sccd_anomaly *rec_cg_anomaly, /* O: historical change records for SCCD results    */
@@ -2592,7 +2593,8 @@ int sccd_standard(
     int *n_coefs_records,
     nrt_coefs_records *coefs_records,
     bool fitting_coefs,
-    double lambda)
+    double lambda,
+    bool min_rmse_global) /* I: true = all available observations; false = initialization window */
 {
     int i_b;
     int status;
@@ -2631,16 +2633,15 @@ int sccd_standard(
     bool change_detected = FALSE; // change_detected is only used to mark change to be detected for online mode
 
     /*
-     * min_rmse is fixed within an initialized segment.
+     * Global mode: estimate once from all clear observations available to
+     * this call, before the series is modified by initialization/monitoring.
+     * Reuse the estimate across all segments processed in this call.
      *
-     * For a newly trained segment, recalculate it immediately before each
-     * step1_cold_initialize() attempt until initialization succeeds.
-     * After a confirmed break, reset this flag so the next segment gets a
-     * new min_rmse.
-     *
-     * NRT_MONITOR_STANDARD and NRT_MONITOR2QUEUE already carry min_rmse
-     * from the previous run, so no min_rmse initialization is needed on
-     * entry for those modes.
+     * Initialization mode: estimate from the candidate initialization window
+     * until training succeeds, then freeze the estimate for that segment.
+     * A confirmed break permits a new estimate for the next segment.
+     * Existing NRT models retain their incoming estimate until a new model
+     * is initialized.
      */
     bool min_rmse_initialized =
         ((*nrt_mode % 10 == NRT_MONITOR_STANDARD) ||
@@ -2707,6 +2708,28 @@ int sccd_standard(
     if (rmse_ini == NULL)
     {
         RETURN_ERROR("Allocating rmse_ini memory", FUNC_NAME, FAILURE);
+    }
+
+    /*
+     * The global window is the entire available clear time series (inclusive).
+     * At least two observations are required for the variogram; otherwise
+     * retain the caller's min_rmse.
+     */
+    if (min_rmse_global && *n_clr > 1)
+    {
+        status = adjust_median_variogram(clrx, clry, TOTAL_IMAGE_BANDS_SCCD,
+                                         0, *n_clr - 1,
+                                         &min_rmse_date_vario,
+                                         &min_rmse_max_date_difference,
+                                         rmse_ini, 1);
+        if (status != SUCCESS)
+        {
+            RETURN_ERROR("Calling adjust_median_variogram for the full time series",
+                         FUNC_NAME, FAILURE);
+        }
+
+        for (i_b = 0; i_b < TOTAL_IMAGE_BANDS_SCCD; i_b++)
+            min_rmse[i_b] = (short int)rmse_ini[i_b];
     }
 
     rec_v_dif = (float **)allocate_2d_array(TOTAL_IMAGE_BANDS_SCCD, *n_clr,
@@ -2821,15 +2844,11 @@ int sccd_standard(
             status = INCOMPLETE;
             if ((i_span >= N_TIMES * MID_NUM_C) && (time_span >= (double)MIN_YEARS))
             {
-                /**************************************************************/
-                /*                                                            */
-                /* Calculate min_rmse immediately before cold initialization. */
-                /*                                                            */
-                /* Recalculate it while initialization of the current segment */
-                /* is incomplete. Freeze it once initialization succeeds.     */
-                /*                                                            */
-                /**************************************************************/
-                if (min_rmse_initialized == FALSE)
+                /*
+                 * Local mode: estimate from the candidate initialization
+                 * window before each attempt, until a model is initialized.
+                 */
+                if (!min_rmse_global && min_rmse_initialized == FALSE)
                 {
                     status = adjust_median_variogram(clrx, clry,
                                                      TOTAL_IMAGE_BANDS_SCCD,
@@ -2864,9 +2883,26 @@ int sccd_standard(
             else if (SUCCESS == status)
             {
                 /*
-                 * The current segment is initialized. Keep this min_rmse
-                 * unchanged until the next confirmed break.
+                 * Cold initialization may adjust the window and remove
+                 * outliers. In local mode, estimate from the actual accepted
+                 * training observations before freezing the new baseline.
                  */
+                if (!min_rmse_global)
+                {
+                    status = adjust_median_variogram(clrx, clry, TOTAL_IMAGE_BANDS_SCCD,
+                                                     i_start, i,
+                                                     &min_rmse_date_vario,
+                                                     &min_rmse_max_date_difference,
+                                                     rmse_ini, 1);
+                    if (status != SUCCESS)
+                    {
+                        RETURN_ERROR("Calling adjust_median_variogram for the accepted initialization window",
+                                     FUNC_NAME, FAILURE);
+                    }
+
+                    for (i_b = 0; i_b < TOTAL_IMAGE_BANDS_SCCD; i_b++)
+                        min_rmse[i_b] = (short int)rmse_ini[i_b];
+                }
                 min_rmse_initialized = TRUE;
 
                 /**************************************************************/
@@ -2939,11 +2975,9 @@ int sccd_standard(
                 /**********************************************/
                 bl_train = 0;
 
-                /*
-                 * A confirmed break starts a new segment.
-                 * Recalculate min_rmse for that segment.
-                 */
-                min_rmse_initialized = FALSE;
+                /* Only initialization mode needs a new segment baseline. */
+                if (!min_rmse_global)
+                    min_rmse_initialized = FALSE;
 
                 /****************************************************/
                 /*   need to save nrt records into nrt_model        */

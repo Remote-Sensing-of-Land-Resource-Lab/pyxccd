@@ -156,13 +156,13 @@ cdef extern from "../../cxx/cold.h":
 
 
 cdef extern from "../../cxx/s_ccd.h":
-    cdef int32_t sccd(int64_t *buf_b, int64_t *buf_g, int64_t *buf_r, int64_t *buf_n, int64_t *buf_s1, int64_t *buf_s2, int64_t *buf_t, int64_t *fmask_buf, int64_t *valid_date_array, int32_t valid_num_scenes, double tcg, int32_t *num_fc, int32_t *nrt_mode, Output_sccd *rec_cg, output_nrtmodel *nrt_model, int32_t *num_nrt_queue, output_nrtqueue *nrt_queue, short int *min_rmse, int32_t conse, bool b_c2, bool output_anomaly, Output_sccd_anomaly *rec_cg_anomaly, int32_t *num_fc_anomaly, double anomaly_tcg, int anomaly_conse, int anomaly_interval, double predictability_tcg,  bool b_output_state, double state_intervaldays, int32_t *n_state, int64_t *state_days, double *states_ensemble, bool fitting_coefs, double lam);
+    cdef int32_t sccd(int64_t *buf_b, int64_t *buf_g, int64_t *buf_r, int64_t *buf_n, int64_t *buf_s1, int64_t *buf_s2, int64_t *buf_t, int64_t *fmask_buf, int64_t *valid_date_array, int32_t valid_num_scenes, double tcg, int32_t *num_fc, int32_t *nrt_mode, Output_sccd *rec_cg, output_nrtmodel *nrt_model, int32_t *num_nrt_queue, output_nrtqueue *nrt_queue, short int *min_rmse, int32_t conse, bool b_c2, bool output_anomaly, Output_sccd_anomaly *rec_cg_anomaly, int32_t *num_fc_anomaly, double anomaly_tcg, int anomaly_conse, int anomaly_interval, double predictability_tcg,  bool b_output_state, double state_intervaldays, int32_t *n_state, int64_t *state_days, double *states_ensemble, bool fitting_coefs, double lam, bool min_rmse_global);
 
 
 cdef extern from "../../cxx/s_ccd_flex.h":
     cdef int32_t sccd_flex(int64_t *ts_data, int64_t *fmask_buf, int64_t *valid_date_array, int nbands, int tmask_b1_index, int tmask_b2_index, int valid_num_scenes, double tcg, double max_t_cg, int32_t *num_fc, int32_t *nrt_mode, Output_sccd_flex *rec_cg, output_nrtmodel_flex *nrt_model, int32_t *num_obs_queue, output_nrtqueue_flex *obs_queue, short int *min_rmse, 
     int32_t conse, bool b_c2, bool output_anomaly, Output_sccd_anomaly_flex *rec_cg_anomaly,
-    int32_t *num_fc_anomaly, double anomaly_tcg, int anomaly_conse, int anomaly_interval, double predictability_tcg, bool b_output_state,double state_intervaldays, int32_t *n_state, int64_t *state_days, double *states_ensemble,bool fitting_coefs, double *lam, int64_t n_coefs);
+    int32_t *num_fc_anomaly, double anomaly_tcg, int anomaly_conse, int anomaly_interval, double predictability_tcg, bool b_output_state,double state_intervaldays, int32_t *n_state, int64_t *state_days, double *states_ensemble,bool fitting_coefs, double *lam, int n_coefs, bool min_rmse_global);
 
 
 cdef Output_sccd t
@@ -359,7 +359,7 @@ cpdef _sccd_detect(np.ndarray[np.int64_t, ndim=1, mode='c'] dates,
                    double t_cg = 15.0863, int32_t conse=6, int32_t pos=1, 
                    bint b_c2=True, bint output_anomaly=False, double anomaly_tcg=9.236, 
                    int anomaly_conse=3, int anomaly_interval=90, double predictability_tcg=9.236, 
-                   bint b_output_state=False, double state_intervaldays=1, bint fitting_coefs=False, double lam=20):
+                   bint b_output_state=False, double state_intervaldays=1, bint fitting_coefs=False, double lam=20, bint min_rmse_global=True):
     """
     S-CCD processing. It is required to be done before near real time monitoring
 
@@ -386,6 +386,8 @@ cpdef _sccd_detect(np.ndarray[np.int64_t, ndim=1, mode='c'] dates,
        b_output_state: bool, if output intermediate state variables
        state_intervaldays: bool, what is the interval for outputting state
        fitting_coefs: if using fitting curve to output harmonic coefficients
+       min_rmse_global: bool, True (default) uses all clear observations available to this call;
+           False uses the initialization window for each newly trained segment.
        Note that passing 2-d array to c as 2-d pointer does not work, so have to pass separate bands
        Returns
        ----------
@@ -458,7 +460,7 @@ cpdef _sccd_detect(np.ndarray[np.int64_t, ndim=1, mode='c'] dates,
     result = sccd(&ts_b_view[0], &ts_g_view[0], &ts_r_view[0], &ts_n_view[0], &ts_s1_view[0], &ts_s2_view[0], &ts_t_view[0], &qas_view[0], 
             &dates_view[0], valid_num_scenes, t_cg, &num_fc, &nrt_mode, &rec_cg_view[0], &nrt_model_view[0], &num_nrt_queue, &nrt_queue_view[0], 
             &min_rmse_view[0], conse, b_c2, output_anomaly, &rec_cg_anomaly_view[0], &num_fc_anomaly, anomaly_tcg, anomaly_conse, anomaly_interval, 
-            predictability_tcg, b_output_state, state_intervaldays, &n_state, &states_days_view[0], &states_ensemble_view[0], fitting_coefs, lam)
+            predictability_tcg, b_output_state, state_intervaldays, &n_state, &states_days_view[0], &states_ensemble_view[0], fitting_coefs, lam, min_rmse_global)
     
     if result != 0:
         raise RuntimeError("S-CCD function fails for pos = {} ".format(pos))
@@ -532,7 +534,7 @@ cpdef _sccd_update(sccd_pack,
                    np.ndarray[np.int64_t, ndim=1, mode='c'] ts_t,
                    np.ndarray[np.int64_t, ndim=1, mode='c'] qas,
                    double t_cg = 15.0863, int32_t conse=6, int32_t pos=1, bint b_c2=True,
-                   double anomaly_tcg=9.236, double predictability_tcg=15.086, double lam=20):
+                   double anomaly_tcg=9.236, double predictability_tcg=15.086, double lam=20, bint min_rmse_global=True):
     """
     SCCD online update for new observations
 
@@ -553,6 +555,8 @@ cpdef _sccd_update(sccd_pack,
        conse: consecutive observation number
        b_c2: bool, a temporal parameter to indicate if collection 2. C2 needs ignoring thermal band for valid pixel test due to its current low quality
        anomaly_tcg: the gate change magnitude threshold for defining anomaly
+       min_rmse_global: bool, True (default) uses all clear observations available to this call;
+           False uses the initialization window for each newly trained segment.
        Note that passing 2-d array to c as 2-d pointer does not work, so have to pass separate bands
        Returns
        ----------
@@ -598,7 +602,7 @@ cpdef _sccd_update(sccd_pack,
     else:
         nrt_model_new = np.empty(1, dtype=nrtmodel_dt)
 
-    min_rmse = sccd_pack.min_rmse
+    min_rmse = sccd_pack.min_rmse.copy()
 
     # memory view
     cdef Output_sccd [:] rec_cg_view = rec_cg_new
@@ -622,7 +626,7 @@ cpdef _sccd_update(sccd_pack,
     result = sccd(&ts_b_view[0], &ts_g_view[0], &ts_r_view[0], &ts_n_view[0], &ts_s1_view[0], &ts_s2_view[0],&ts_t_view[0], &qas_view[0], 
                 &dates_view[0], valid_num_scenes, t_cg, &num_fc, &nrt_mode, &rec_cg_view[0],&nrt_model_view[0], &num_nrt_queue, &nrt_queue_view[0], 
                 &min_rmse_view[0], conse, b_c2, False,rec_cg_anomaly, &num_fc_anomaly, anomaly_tcg, 3, 90, predictability_tcg, False, 1, &n_state, 
-                &states_days_view[0], &states_ensemble_view[0], False, lam)
+                &states_days_view[0], &states_ensemble_view[0], False, lam, min_rmse_global)
 
     PyMem_Free(rec_cg_anomaly)
     if result != 0:
@@ -745,6 +749,7 @@ cpdef _sccd_detect_flex(
     int32_t tmask_b2_index=1,
     bint fitting_coefs=False,
     bint trimodal=False,
+    bint min_rmse_global=True,
 ):
     """
     Helper function to run the SCCD algorithm.
@@ -754,6 +759,9 @@ cpdef _sccd_detect_flex(
     lam : numpy.ndarray
         One-dimensional, C-contiguous float64 array containing one lambda
         value for each input band.
+    min_rmse_global : bool
+        True (default) uses all available clear observations; False uses
+        the initialization window of each newly trained segment.
     """
 
     if conse > DEFAULT_CONSE:
@@ -907,6 +915,7 @@ cpdef _sccd_detect_flex(
         fitting_coefs,
         &lam_view[0],
         n_coefs,
+        min_rmse_global,
     )
 
     if result != 0:
@@ -1008,6 +1017,7 @@ cpdef _sccd_update_flex(
     int32_t tmask_b1_index=1,
     int32_t tmask_b2_index=1,
     bint trimodal=False,
+    bint min_rmse_global=True,
 ):
     """
     SCCD online update for new observations.
@@ -1065,6 +1075,11 @@ cpdef _sccd_update_flex(
 
     trimodal : bool
         Whether to include the four-month harmonic component.
+
+    min_rmse_global : bool
+        True (default) uses all available clear observations; False retains
+        the incoming baseline during monitoring and estimates a new one
+        when initializing a new segment.
 
     Returns
     -------
@@ -1228,7 +1243,7 @@ cpdef _sccd_update_flex(
             dtype=nrtmodel_dt_flex,
         )
 
-    min_rmse = sccd_pack.min_rmse
+    min_rmse = sccd_pack.min_rmse.copy()
 
     if len(min_rmse) != nbands:
         PyMem_Free(rec_cg_anomaly)
@@ -1301,6 +1316,7 @@ cpdef _sccd_update_flex(
         &lam_view[0],
 
         n_coefs,
+        min_rmse_global,
     )
 
     PyMem_Free(rec_cg_anomaly)

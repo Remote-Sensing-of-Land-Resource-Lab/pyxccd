@@ -48,6 +48,7 @@ _parameter_constraints: dict = {
     "state_intervaldays": [Interval(Real, 0.0, None, closed="left")],
     "lam": [Interval(Real, 0.0, None, closed="left")],
     "trimodal": ["boolean"],
+    "min_rmse_global": ["boolean"],
 }
 
 NUM_FC = 40  # define the maximum number of outputted curves
@@ -386,6 +387,7 @@ def sccd_detect(
     state_intervaldays=0.0,
     fitting_coefs=False,
     lam=20,
+    min_rmse_global=True,
 ):
     """Offline SCCD algorithm for processing historical time series.
 
@@ -433,6 +435,12 @@ def sccd_detect(
         If True, use curve fitting to get harmonic coefficients for the temporal segment, otherwise use the local coefficients from kalman filter, by default False.
     lam: float
         The lamba parameter used for lasso fitting that controls the regularization of the regression model. When lambda is 0, it is OLS regression.For landsat-like images (i.e., range is [0, 10000]), lambda is suggested to be 20.
+    min_rmse_global : bool
+        If True (default), estimate minimum RMSE once from all clear
+        observations available to the current processing call. If False,
+        estimate it from the initialization observations of each new segment
+        and hold it fixed during monitoring. Does not affect snow processing.
+
     Returns
     -------
     :py:type:`~pyxccd.common.SccdOutput` | (:py:type:`~pyxccd.common.SccdOutput`, pd.DataFrame) | (:py:type:`~pyxccd.common.SccdOutput`, numpy.ndarray)
@@ -467,6 +475,7 @@ def sccd_detect(
 
     _validate_params(
         func_name="sccd_detect",
+        min_rmse_global=min_rmse_global,
         p_cg=p_cg,
         pos=pos,
         sccd_conse=conse,
@@ -516,6 +525,7 @@ def sccd_detect(
         state_intervaldays,
         fitting_coefs,
         lam,
+        min_rmse_global=min_rmse_global,
     )
 
 
@@ -535,6 +545,7 @@ def sccd_update(
     anomaly_pcg=0.90,
     predictability_pcg=0.90,
     lam=20,
+    min_rmse_global=True,
 ):
     """
     SCCD online update for new observations
@@ -571,6 +582,15 @@ def sccd_update(
         probability threshold for predictability test. If not passed, the nrt_mode will return 11. by default 0.90.
     lam: float
         The lamba parameter used for lasso fitting that controls the regularization of the regression model. When lambda is 0, it is OLS regression.For landsat-like images (i.e., range is [0, 10000]), lambda is suggested to be 20.
+    min_rmse_global : bool
+        If True (default), estimate minimum RMSE once from all clear
+        observations available to the current processing call. If False,
+        estimate it from the initialization observations of each new segment
+        and hold it fixed during monitoring. Does not affect snow processing.
+        In global mode, the available series includes stored tail/queue
+        observations and new observations, not the full historical record.
+        Use the same setting as in the preceding detection/update call.
+
     Returns
     ----------
     :py:type:`~pyxccd.common.SccdOutput`
@@ -582,6 +602,7 @@ def sccd_update(
 
     _validate_params(
         func_name="sccd_update",
+        min_rmse_global=min_rmse_global,
         p_cg=p_cg,
         pos=pos,
         sccd_conse=conse,
@@ -628,6 +649,7 @@ def sccd_update(
         anomaly_tcg,
         predictability_tcg,
         lam,
+        min_rmse_global=min_rmse_global,
     )
 
 
@@ -856,6 +878,7 @@ def sccd_detect_flex(
     tmask_b2_index=1,
     fitting_coefs=False,
     trimodal=False,
+    min_rmse_global=True,
 ):
     """
     Offline SCCD algorithm for processing historical time series for any
@@ -925,6 +948,12 @@ def sccd_detect_flex(
 
     trimodal : bool
         Whether to include the four-month harmonic component.
+
+    min_rmse_global : bool
+        If True (default), estimate minimum RMSE once from all clear
+        observations available to the current processing call. If False,
+        estimate it from the initialization observations of each new segment
+        and hold it fixed during monitoring. Does not affect snow processing.
 
     Returns
     -------
@@ -1013,6 +1042,7 @@ def sccd_detect_flex(
     # validate every lambda value in the array.
     _validate_params(
         func_name="sccd_detect_flex",
+        min_rmse_global=min_rmse_global,
         p_cg=p_cg,
         pos=pos,
         sccd_conse=conse,
@@ -1055,6 +1085,7 @@ def sccd_detect_flex(
         tmask_b2_index,
         fitting_coefs,
         trimodal,
+        min_rmse_global=min_rmse_global,
     )
 
 
@@ -1073,6 +1104,7 @@ def sccd_update_flex(
     tmask_b1_index=1,
     tmask_b2_index=1,
     trimodal=False,
+    min_rmse_global=True,
 ):
     """
     SCCD online update for new observations for any band combination.
@@ -1133,6 +1165,15 @@ def sccd_update_flex(
 
     trimodal : bool
         Whether the four-month harmonic component should be included.
+
+    min_rmse_global : bool
+        If True (default), estimate minimum RMSE once from all clear
+        observations available to the current processing call. If False,
+        estimate it from the initialization observations of each new segment
+        and hold it fixed during monitoring. Does not affect snow processing.
+        In global mode, the available series includes stored tail/queue
+        observations and new observations, not the full historical record.
+        Use the same setting as in the preceding detection/update call.
 
     Returns
     -------
@@ -1243,6 +1284,7 @@ def sccd_update_flex(
     # for the existing scalar-level validation.
     _validate_params(
         func_name="sccd_update_flex",
+        min_rmse_global=min_rmse_global,
         p_cg=p_cg,
         pos=pos,
         sccd_conse=conse,
@@ -1280,4 +1322,5 @@ def sccd_update_flex(
         tmask_b1_index,
         tmask_b2_index,
         trimodal,
+        min_rmse_global=min_rmse_global,
     )

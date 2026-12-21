@@ -21,7 +21,7 @@ int sccd_flex(
     output_nrtmodel_flex *nrt_model,          /* O: nrt model structure for SCCD results    */
     int *num_obs_queue,                       /* O: the number of multispectral observations    */
     output_nrtqueue_flex *obs_queue,          /* O: multispectral observations in queue    */
-    short int *min_rmse,                      /* O: adjusted rmse for the pixel    */
+    short int *min_rmse,                      /* I/O: per-band minimum RMSE baseline */
     int conse,                                /* I: consecutive observation number for change detection   */
     bool b_c2,                                /* I: a temporal parameter to indicate if collection 2. C2 needs ignoring thermal band due to the current low quality  */
     bool output_anomaly,                      /* I: output anomaly break for training purpose  */
@@ -38,7 +38,8 @@ int sccd_flex(
     double *states_ensemble, /* O: states records for blue band */
     bool fitting_coefs,
     double *lambda,
-    int n_coefs);
+    int n_coefs,
+    bool min_rmse_global); /* I: true = all available observations; false = initialization window */
 
 int step1_ssm_initialize_flex(
     ssmodel_constants *instance, /* I/O: the outputted initial SSM model, we will assign H     */
@@ -181,7 +182,7 @@ int sccd_standard_flex(
     output_nrtmodel_flex *nrt_model, /* O: nrt records    */
     int *num_obs_queue,              /* O: the number of multispectral observations    */
     output_nrtqueue_flex *obs_queue, /* O: multispectral observations in queue    */
-    short int *min_rmse,             /* O: adjusted rmse for the pixel    */
+    short int *min_rmse,             /* I/O: per-band minimum RMSE baseline */
     int conse,
     bool output_anomaly,
     Output_sccd_anomaly_flex *rec_cg_anomaly, /* O: historical change records for SCCD results    */
@@ -198,5 +199,6 @@ int sccd_standard_flex(
     int tmask_b2,
     bool fitting_coefs,
     double *lambda,
-    int n_coefs);
+    int n_coefs,
+    bool min_rmse_global); /* I: true = all available observations; false = initialization window */
 #endif // CCD_STOCHASTIC_F

@@ -23,7 +23,7 @@ int sccd(
     output_nrtmodel *nrt_model,          /* O: nrt model structure for SCCD results    */
     int *num_obs_queue,                  /* O: the number of multispectral observations    */
     output_nrtqueue *obs_queue,          /* O: multispectral observations in queue    */
-    short int *min_rmse,                 /* O: adjusted rmse for the pixel    */
+    short int *min_rmse,                 /* I/O: per-band minimum RMSE baseline */
     int conse,                           /* I: consecutive observation number for change detection   */
     bool b_c2,                           /* I: a temporal parameter to indicate if collection 2. C2 needs ignoring thermal band due to the current low quality  */
     bool output_anomaly,                 /* I: output anomaly break for training purpose  */
@@ -39,7 +39,8 @@ int sccd(
     int64_t *state_days,
     double *states_ensemble, /* O: states records for blue band */
     bool fitting_coefs,
-    double lambda);
+    double lambda,
+    bool min_rmse_global); /* I: true = all available observations; false = initialization window */
 
 int step1_cold_initialize(
     int conse,           /* I: adjusted consecutive observation number               */
@@ -168,7 +169,7 @@ int sccd_standard(
     output_nrtmodel *nrt_model, /* O: nrt records    */
     int *num_obs_queue,         /* O: the number of multispectral observations    */
     output_nrtqueue *obs_queue, /* O: multispectral observations in queue    */
-    short int *min_rmse,        /* O: adjusted rmse for the pixel    */
+    short int *min_rmse,        /* I/O: per-band minimum RMSE baseline */
     int conse,
     bool output_anomaly,
     Output_sccd_anomaly *rec_cg_anomaly, /* O: historical change records for SCCD results    */
@@ -181,5 +182,6 @@ int sccd_standard(
     int *n_coefs_records,
     nrt_coefs_records *coefs_records,
     bool fitting_coefs,
-    double lambda);
+    double lambda,
+    bool min_rmse_global); /* I: true = all available observations; false = initialization window */
 #endif // CCD_STOCHASTIC_H
