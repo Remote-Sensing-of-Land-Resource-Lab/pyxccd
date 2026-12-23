@@ -182,6 +182,13 @@ S-CCD for outputting continuous seasonal and trend states:
      - Landsat
      - 30 m
      - 8–16 days
+  * - 12
+     - `Accuracy assessment`_
+     - Area-adjustment accuracy performance for stratified sampling
+     - Example confusion matrix
+     - None
+     - None
+     - None
 
 .. _Introduction: https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/0_intro.ipynb
 .. _Break detection: https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/1_break_detection_fire_hls.ipynb
@@ -196,6 +203,7 @@ S-CCD for outputting continuous seasonal and trend states:
 .. _Phenology: https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/9_phenology_extraction_hls.ipynb
 .. _Evaluation: https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/10_performance_eval_general_landsat.ipynb
 .. _Break consistency: https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/11_pcbf.ipynb
+.. _Accuracy assessment: https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/12_map_accuracy_assessment.ipynb
 
 Tutorial datasets: `Github link <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/tree/devel/tutorials/datasets>`_, `夸克硬盘 (for China mainland) <https://pan.quark.cn/s/091eda7c76ff>`_
 
@@ -243,75 +251,81 @@ The following publications have used `pyxccd` in their research.
 
 **Publications by the Development Team:**
 
-1. Liao, R., Guo, C., Chen, L., Jiang, Y., Tao, Y., Liao, J., ... & Ye, S.
-(2026). Near-real-time mapping for causal agents of forest disturbances in
-China using harmonized Landsat and Sentinel-2 dataset. *Remote Sensing of
-Environment*, **342**, 115461.
-
-2. Ye, S., & Hu, Y. (2026). *Pyxccd: An Efficient Python Package for Break-Aware
-Time Series Analysis of Earth Observation Data.*
-
-3. Ye, S., Zhu, Z., & Suh, J. W. (2024). Leveraging past information and
-machine learning to accelerate land disturbance monitoring. *Remote Sensing of
-Environment*, **305**, 114071.
-
-4. Ye, S., Zhu, Z., & Cao, G. (2023). Object-based continuous monitoring of land
-disturbances from dense Landsat time series. *Remote Sensing of Environment*,
-**287**, 113462.
-
-5. Ye, S., Rogan, J., Zhu, Z., Hawbaker, T. J., Hart, S. J., Andrus, R. A.,
-... & Kulakowski, D. (2021). Detecting subtle change from dense Landsat time
-series: Case studies of mountain pine beetle and spruce beetle disturbance.
-*Remote Sensing of Environment*, **263**, 112560.
-
-6. Ye, S., Rogan, J., Zhu, Z., & Eastman, J. R. (2021). A near-real-time
+1. Ye, S., Rogan, J., Zhu, Z., & Eastman, J. R. (2021). A near-real-time
 approach for monitoring forest disturbance using Landsat time series:
 Stochastic continuous change detection. *Remote Sensing of Environment*,
 **252**, 112167.
 
-7. Ye, S., Hu, Y., & Chu, T. (2026). Efficient continuous land change monitoring 
+2. Ye, S., Rogan, J., Zhu, Z., Hawbaker, T. J., Hart, S. J., Andrus, R. A.,
+... & Kulakowski, D. (2021). Detecting subtle change from dense Landsat time
+series: Case studies of mountain pine beetle and spruce beetle disturbance.
+*Remote Sensing of Environment*, **263**, 112560.
+
+3. Ye, S., Zhu, Z., & Cao, G. (2023). Object-based continuous monitoring of land
+disturbances from dense Landsat time series. *Remote Sensing of Environment*,
+**287**, 113462.
+
+4. Ye, S., Zhu, Z., & Suh, J. W. (2024). Leveraging past information and
+machine learning to accelerate land disturbance monitoring. *Remote Sensing of
+Environment*, **305**, 114071.
+
+5. Liao, R., Guo, C., Chen, L., Jiang, Y., Tao, Y., Liao, J., ... & Ye, S.
+(2026). Near-real-time mapping for causal agents of forest disturbances in
+China using harmonized Landsat and Sentinel-2 dataset. *Remote Sensing of
+Environment*, **342**, 115461.
+
+6. Ye, S., Hu, Y., & Chu, T. (2026). Efficient continuous land change monitoring 
 with pyxccd and S-CCD 2.0.*Science of Remote Sensing*, 100560.
 
 
 **Applications and Studies by Other Researchers:**
 
-8. Schiller, C., & Fassnacht, F. E. (2026). Comparative study of near real-time
-monitoring algorithms for early detection of bark beetle infestations in
-Germany with Sentinel-2. *European Journal of Remote Sensing*, 59(1),
-2662660.
-
-9. Schraik, D., Ursin, A., & Packalen, P. (2026). Detection of non-stand-replacing
-cuttings using satellite image time series with a Kalman filter. *IEEE Journal
-of Selected Topics in Applied Earth Observations and Remote Sensing*.
-
-10. Wang, S., & Wang, L. (2026). Quantifying high spatiotemporal impervious surface
-change with time series PlanetScope imagery. *Remote Sensing Applications:
-Society and Environment*, 101890.
-
-11. Hong, F., Hedges, S. B., Yang, Z., Suh, J. W., Qiu, S., Timyan, J., & Zhu, Z.
-(2025). Decoding primary forest changes in Haiti and the Dominican Republic
-using Landsat time series. *Remote Sensing of Environment*, **318**, 114590.
-
-12. Abdallah, M., Ali, E., Ding, X., & Wu, S. (2025). An improved COLD approach
-for monitoring construction dynamics using HLS and LULC data: A case study in
-the New Capital of Egypt. *ISPRS Annals of the Photogrammetry, Remote Sensing
-and Spatial Information Sciences*, 3--10.
-
-13. Healey, N. C., Barber, C. P., Smith, K., Mital, R., Brown, J. F., & Robison,
-C. (2025). Resiliency of land change monitoring efforts to input data
-resampling. *Frontiers in Remote Sensing*, **6**, 1570580.
-
-14. Suh, J. W., Zhu, Z., & Zhao, Y. (2024). Monitoring construction changes using
-dense satellite time series and deep learning. *Remote Sensing of Environment*,
-**309**, 114207.
-
-15. Mota, F. B. D. S., Ferreira, K. R., & Escada, M. I. S. (2024). Evaluating
+1. Mota, F. B. D. S., Ferreira, K. R., & Escada, M. I. S. (2024). Evaluating
 forest disturbance detection methods based on satellite image time series for
 Amazon deforestation alerts. *The International Archives of the
 Photogrammetry, Remote Sensing and Spatial Information Sciences*, **48**,
 357--364.
 
+2. Suh, J. W., Zhu, Z., & Zhao, Y. (2024). Monitoring construction changes using
+dense satellite time series and deep learning. *Remote Sensing of Environment*,
+**309**, 114207.
+
+3. Healey, N. C., Barber, C. P., Smith, K., Mital, R., Brown, J. F., & Robison,
+C. (2025). Resiliency of land change monitoring efforts to input data
+resampling. *Frontiers in Remote Sensing*, **6**, 1570580.
+
+4. Abdallah, M., Ali, E., Ding, X., & Wu, S. (2025). An improved COLD approach
+for monitoring construction dynamics using HLS and LULC data: A case study in
+the New Capital of Egypt. *ISPRS Annals of the Photogrammetry, Remote Sensing
+and Spatial Information Sciences*, 3--10.
+
+5. Hong, F., Hedges, S. B., Yang, Z., Suh, J. W., Qiu, S., Timyan, J., & Zhu, Z.
+(2025). Decoding primary forest changes in Haiti and the Dominican Republic
+using Landsat time series. *Remote Sensing of Environment*, **318**, 114590.
+
+6. Wang, S., & Wang, L. (2026). Quantifying high spatiotemporal impervious surface
+change with time series PlanetScope imagery. *Remote Sensing Applications:
+Society and Environment*, 101890.
+
+7. Schiller, C., & Fassnacht, F. E. (2026). Comparative study of near real-time
+monitoring algorithms for early detection of bark beetle infestations in
+Germany with Sentinel-2. *European Journal of Remote Sensing*, 59(1),
+2662660.
+
+8. Schraik, D., Ursin, A., & Packalen, P. (2026). Detection of non-stand-replacing
+cuttings using satellite image time series with a Kalman filter. *IEEE Journal
+of Selected Topics in Applied Earth Observations and Remote Sensing*.
+
+
+
+
 *Last updated: October 31, 2026.*
+
+8. Operational monitoring system using pyxccd:
+
+`ForestWatchChina <https://forestwatch.com.cn/>`_: NRT forest disturbance monitoring for China
+
+`FieldPulze <https://fieldpulse.tech//>`_: NRT field-level agricultural monitoring:  
 
 
 Q&A
