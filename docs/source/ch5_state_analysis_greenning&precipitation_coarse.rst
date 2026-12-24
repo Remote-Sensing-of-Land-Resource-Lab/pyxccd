@@ -1,6 +1,8 @@
 第5课：状态分析
 ========================
 
+`查看原始 Notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/5_state_analysis_greenning%26precipitation_coarse.ipynb>`__  ·  :doc:`English <5_state_analysis_greenning&precipitation_coarse>`
+
 **作者: 叶粟 (remotesensingsuy@gmail.com)**
 
 **时间序列数据集: MODIS & GPCP**
@@ -88,59 +90,7 @@ Environment, 252, 112167.*
 .. code:: text
     :class: output-block
 
-
-    ---------------------------------------------------------------------------
-
-    ValueError                                Traceback (most recent call last)
-
-    Cell In[1], line 27
-         24 data.loc[:, "dates"] = ordinal_dates
-         26 dates, ndvi, qas = data.to_numpy().copy().T
-    ---> 27 print(sccd_detect_flex(dates, ndvi, qas, lam=20, state_intervaldays=1))
-    
-
-    File c:\Users\dell\env_collect\py311_geo\Lib\site-packages\pyxccd\ccd.py:929, in sccd_detect_flex(dates, ts_stack, qas, lam, p_cg, conse, pos, b_c2, output_anomaly, anomaly_pcg, anomaly_conse, state_intervaldays, tmask_b1_index, tmask_b2_index, fitting_coefs, trimodal)
-        915 _validate_params(
-        916     func_name="sccd_detect_flex",
-        917     p_cg=p_cg,
-       (...)
-        926     trimodal=trimodal,
-        927 )
-        928 # make sure it is c contiguous array and 64 bit
-    --> 929 dates, ts_stack, qas = _validate_data_flex(dates, ts_stack, qas)
-        930 valid_num_scenes = ts_stack.shape[0]
-        931 nbands = ts_stack.shape[1] if ts_stack.ndim > 1 else 1
-    
-
-    File c:\Users\dell\env_collect\py311_geo\Lib\site-packages\pyxccd\ccd.py:138, in _validate_data_flex(dates, ts_data, qas)
-        126 """
-        127 validate and forcibly change the data format
-        128 Parameters
-       (...)
-        135 ----------
-        136 """
-        137 check_consistent_length(dates, ts_data, qas)
-    --> 138 check_1d(dates, "dates")
-        139 check_1d(qas, "qas")
-        141 dates = dates.astype(dtype=numpy.int64, order="C")
-    
-
-    File c:\Users\dell\env_collect\py311_geo\Lib\site-packages\pyxccd\_param_validation.py:663, in check_1d(array, var_name)
-        654     raise ValueError(
-        655         "Expected 1D array for input {}, but got {}D".format(var_name, array.ndim)
-        656     )
-        658 if (
-        659     (array.dtype != "int64")
-        660     and (array.dtype != "int32")
-        661     and (array.dtype != "int16")
-        662 ):
-    --> 663     raise ValueError(
-        664         "Expected int16, int32, int64 for the input, but got {}".format(array.dtype)
-        665     )
-    
-
     ValueError: Expected int16, int32, int64 for the input, but got object
-
 
 哎呀，我们遇到了错误“Expected int16, int32, int64 for the input, but got object”。这是因为 NDVI 的数据类型是双精度浮点数 [-1, 1]。我们需要将其转换为整数。**Pyxccd 只支持整数输入！**
 
@@ -308,7 +258,7 @@ the late 1990s. Geophysical Research Letters, 51(4), e2023GL103865.*
 总结 1
 ~~~~~~~~~
 
-S-CCD 提供了一个创新的框架，用于**将基于卫星的时间序列分解为多个可解释的分量**，同时明确顾及了时间断点。通过将信号分离为趋势和季节性分量，S-CCD 能够更清晰地理解各种干扰和恢复机制下的生态系统动态。提取的趋势分量尤其具有信息性，因为它可以揭示植被或生物物理条件的细微或渐进变化，这些变化常常被强烈的季节性波动或短期噪声所掩盖。这种长期趋势变化通常源于外部驱动因素，如气候变率、人类活动或自然干扰。通过有效抑制季节性和不规则变化，S-CCD 增强了这些潜在变化的可检测性，为生态系统随时间演变的轨迹提供了更稳健和可解释的视图。
+S-CCD 提供了一个创新的框架，用于 **将基于卫星的时间序列分解为多个可解释的分量**，同时明确顾及了时间断点。通过将信号分离为趋势和季节性分量，S-CCD 能够更清晰地理解各种干扰和恢复机制下的生态系统动态。提取的趋势分量尤其具有信息性，因为它可以揭示植被或生物物理条件的细微或渐进变化，这些变化常常被强烈的季节性波动或短期噪声所掩盖。这种长期趋势变化通常源于外部驱动因素，如气候变率、人类活动或自然干扰。通过有效抑制季节性和不规则变化，S-CCD 增强了这些潜在变化的可检测性，为生态系统随时间演变的轨迹提供了更稳健和可解释的视图。
 
 降水季节性
 -------------------------
@@ -418,8 +368,8 @@ Research Letters, 51(10), e2024GL109132.*
 .. image:: 5_state_analysis_greenning&precipitation_coarse_files/5_state_analysis_greenning&precipitation_coarse_9_0.png
 
 
-Lambda
-~~~~~~~~~~~~~~~~~
+正则化参数 lam
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 不幸的是，我们只观察到在时间序列末尾半年际周期幅度有微弱的增加。进一步的研究可以揭示，这种模式是由于对极端夏季降水事件的拟合不足导致的，这导致未能捕捉到增强的季节性信号。为了改进 S-CCD 对该数据集的拟合，我们将 Lambda 降低到 0：
 

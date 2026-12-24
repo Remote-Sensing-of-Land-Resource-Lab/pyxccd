@@ -1,6 +1,8 @@
 Lesson 8: break-aware gap filling
 =================================
 
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/8_gapfilling_general_FY3B.ipynb>`__  ·  :doc:`中文 <ch8_gapfilling_general_FY3B>`
+
 **Author: Su Ye (remotesensingsuy@gmail.com)**
 
 **Time series datasets: FY3B soil moisture**
@@ -486,6 +488,10 @@ advantages:
   invalid. CCDC-like approaches, including S-CCD, automatically
   reconstruct model parameters to accommodate such non-stationary
   conditions, thereby maintaining model robustness over time.
+
+This example sets ``lam=0`` to fit the observations closely. Removing
+regularization may also introduce extra breaks. The curves can vary
+between runs because the observations are sampled at random.
 
 Trying different temporal density
 ---------------------------------

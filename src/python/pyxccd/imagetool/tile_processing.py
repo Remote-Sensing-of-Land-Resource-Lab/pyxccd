@@ -46,7 +46,8 @@ def tileprocessing_report(
     conse,
 ):
     """
-    output tile-based processing report
+    Write the tile processing report.
+
     Parameters
     ----------
     result_log_path: string
@@ -93,15 +94,11 @@ def tileprocessing_report(
 
 def is_finished_cold_blockfinished(result_path, nblocks):
     """
-    check if the algorithm finishes all blocks
-    Parameters
-    ----------
-    result_path: the path that save results
-    nblocks: the block number
+    Check for a COLD completion marker for every block.
 
-    Returns: boolean
-    -------
-        True -> all block finished
+    :param result_path: Directory containing block results.
+    :param nblocks: Number of blocks in the tile.
+    :return: True if all blocks have finished.
     """
     for n in range(nblocks):
         if not os.path.exists(

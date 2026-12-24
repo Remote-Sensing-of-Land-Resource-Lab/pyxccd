@@ -1,5 +1,6 @@
+:orphan:
+
 pyxccd
 ======
 
-.. toctree::
-   :maxdepth: 4
+See the :doc:`API reference <api/pyxccd>` for packages and modules.

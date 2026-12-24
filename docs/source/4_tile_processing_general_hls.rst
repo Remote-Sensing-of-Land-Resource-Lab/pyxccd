@@ -1,6 +1,8 @@
 Lesson 4: tile-based processing
 ===============================
 
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/4_tile_processing_general_hls.ipynb>`__  ·  :doc:`中文 <ch4_tile_processing_general_hls>`
+
 **Authors: Yingchu Hu, Su Ye**
 
 **Time series datasets: Harmonized Landsat-Sentinel (HLS) datasets**
@@ -40,8 +42,8 @@ Step 0: preparation
 3. Configuration File
 ~~~~~~~~~~~~~~~~~~~~~
 
-Prepare ``config_hls.yaml`` with adjustable block size parameters
-(example uses 30×30 blocks):
+Save the following settings as ``config_hls.yaml``. The example divides
+the tile into 30 × 30 blocks and specifies the detection thresholds.
 
 .. code:: yaml
 
@@ -51,33 +53,34 @@ Prepare ``config_hls.yaml`` with adjustable block size parameters
      n_block_x: 30
      n_block_y: 30
 
+   ALGORITHMINFO:
+     probability_threshold: 0.99
+     conse: 6
+     CM_OUTPUT_INTERVAL: 60
+
 Step 1: image preprocessing
 ---------------------------
 
-Purpose
-~~~~~~~
+**Purpose**
 
 Stack HLS images in time series for subsequent change detection.
 
-Procedure
-~~~~~~~~~
+**Procedure**
 
-1. Adjust the configuration in config.yaml as needed
+1. Adjust the configuration in config_hls.yaml as needed
 
-2. CD to the folder ``pyxccd\tutorials\notebooks`` and run stacking
-   script:
+2. Run the stacking module in the Python environment where you installed ``pyxccd``.
 
 .. code:: bash
 
-   python prepare_ard.py --source_path /path/to/HLS_root_directory/Tile_ID \
-                        --yaml_path /path/to/config.yaml \
+   python -m pyxccd.imagetool.prepare_ard --source_path /path/to/HLS_root_directory/Tile_ID \
+                        --yaml_path /path/to/config_hls.yaml \
                         --out_path /path/to/stack/data \
                         --low_date_bound 2019-01-01 \
                         --upp_date_bound 2024-12-31 \
                         --n_cores 16
 
-Parameters
-~~~~~~~~~~
+**Parameters**
 
 ::
 
@@ -88,12 +91,11 @@ Parameters
    --upp_date_bound: End date (YYYY-MM-DD)
    --n_cores: The total cores assigned
 
-Output
-~~~~~~
+**Output**
 
-The output directory (``stack`` by default) will contain
-``{TileID}_stack`` folders with block-organized stacked data for each
-tile.
+The example writes the blocks under ``/path/to/stack/data/Tile_ID_stack``.
+Replace ``Tile_ID`` with the input directory name, for example
+``51RTP``. Pass this tile directory to the detector in Step 2.
 
 Step 2: break detection
 -----------------------
@@ -101,40 +103,36 @@ Step 2: break detection
 SCCD Algorithm:
 ~~~~~~~~~~~~~~~
 
-Purpose
-^^^^^^^
+**Purpose**
 
 Detect breaks at a per-pixel level using pyxccd’s SCCD algorithm.
 
-Procedure
-^^^^^^^^^
+**Procedure**
 
 1. Complete the stacking process (Step 1)
 2. Run SCCD detection script:
 
 .. code:: bash
 
-   python tile_processing.py --method SCCDOFFLINE \
-                        --stack_path /path/to/stack/data \
-                        --yaml_path /path/to/config.yaml \
+   python -m pyxccd.imagetool.tile_processing --method SCCDOFFLINE \
+                        --stack_path /path/to/stack/data/Tile_ID_stack \
+                        --yaml_path /path/to/config_hls.yaml \
                         --result_path /path/to/sccd_results \
                         --low_datebound 2019-01-01 \
                         --upper_datebound 2024-12-31 \
                         --n_cores 16
 
-Parameters
-^^^^^^^^^^
+**Parameters**
 
 ::
 
    --stack_path: Stacked data directory from Step 1
    --result_path: Output directory for SCCD results
-   (Other parameters same as Step 1)
+   --low_datebound, --upper_datebound: Processing period (YYYY-MM-DD)
 
-Output
-^^^^^^
+**Output**
 
-The output directory (``sccd_results`` by default) will contain:
+Files in the example ``sccd_results`` directory
 
 ::
 
@@ -144,52 +142,36 @@ The output directory (``sccd_results`` by default) will contain:
 COLD Algorithm:
 ~~~~~~~~~~~~~~~
 
-Purpose
-^^^^^^^
+**Purpose**
 
 Detect pixel-level changes using pyxccd’s COLD algorithm.
 
-Procedure
-^^^^^^^^^
+**Procedure**
 
 1. Complete the stacking process (Step 1)
 2. Run COLD detection script:
 
 .. code:: bash
 
-   python tile_processing.py --method COLD \
-                        --stack_path /path/to/stack/data \
-                        --yaml_path /path/to/config.yaml \
+   python -m pyxccd.imagetool.tile_processing --method COLD \
+                        --stack_path /path/to/stack/data/Tile_ID_stack \
+                        --yaml_path /path/to/config_hls.yaml \
                         --result_path /path/to/cold_results \
                         --low_datebound 2019-01-01 \
                         --upper_datebound 2024-12-31 \
                         --n_cores 16
 
-or S-CCD
-
-.. code:: bash
-
-   python tile_processing.py --method SCCDOFFLINE \
-                        --stack_path /path/to/stack/data \
-                        --yaml_path /path/to/config.yaml \
-                        --result_path /path/to/cold_results \
-                        --low_datebound 2019-01-01 \
-                        --upper_datebound 2024-12-31 \
-                        --n_cores 16
-
-Parameters
-^^^^^^^^^^
+**Parameters**
 
 ::
 
    --stack_path: Stacked data directory from Step 1
-   --result_parent_path: Output directory for COLD results
-   (Other parameters same as Step 1)
+   --result_path: Output directory for COLD results
+   --low_datebound, --upper_datebound: Processing period (YYYY-MM-DD)
 
-Output
-^^^^^^
+**Output**
 
-The output directory (``cold_results`` by default) will contain:
+Files in the example ``cold_results`` directory
 
 ::
 
@@ -199,14 +181,12 @@ The output directory (``cold_results`` by default) will contain:
 Step 3: disturbance map generation
 ----------------------------------
 
-Purpose
-~~~~~~~
+**Purpose**
 
 Convert change detection results into annual/recent/first disturbance
 maps.
 
-Procedure
-~~~~~~~~~
+**Procedure**
 
 1. Complete Steps 1-2
 2. Run disturbance mapping script:
@@ -214,12 +194,11 @@ Procedure
 .. code:: bash
 
 
-   COLD:
-   python export_change_map.py --source_dir /path/to/HLS_root_directory/Tile_ID \
+   python -m pyxccd.imagetool.export_change_map --source_dir /path/to/HLS_root_directory/Tile_ID \
                                   --result_path /path/to/cold_results \
                                   --out_path /path/to/disturbance_maps \
                                   --method COLD \
-                                  --yaml_path /path/to/config.yaml \
+                                  --yaml_path /path/to/config_hls.yaml \
                                   --year_lowbound 2019 \
                                   --year_uppbound 2024 \
                                   --n_cores 16
@@ -228,63 +207,40 @@ S-CCD:
 
 .. code:: bash
 
-   python export_change_map.py --source_dir /path/to/HLS_root_directory/Tile_ID \
+   python -m pyxccd.imagetool.export_change_map --source_dir /path/to/HLS_root_directory/Tile_ID \
                                   --result_path /path/to/sccd_results \
                                   --out_path /path/to/disturbance_maps \
                                   --method SCCDOFFLINE \
-                                  --yaml_path /path/to/config.yaml \
+                                  --yaml_path /path/to/config_hls.yaml \
                                   --year_lowbound 2019 \
                                   --year_uppbound 2024 \
                                   --n_cores 16
 
-Parameters
-~~~~~~~~~~
+**Parameters**
 
 ::
 
    --source_dir: HLS directory (for spatial reference)
-   --result_path: SCCD or COLD results directory 
+   --result_path: SCCD or COLD results directory
    --out_path: Output directory for disturbance maps
    --method: SCCDOFFLINE or COLD
    --year_lowbound: Start year
    --year_uppbound: End year
    --n_cores: The total cores assigned
 
-Output
-~~~~~~
+**Output**
 
-The output directory (``disturbance_maps`` by default) will contain:
+In the ``disturbance_maps`` directory, each annual file is named
+``{year}_break_map_{method}.tif``. Each event is encoded as
+``type * 1000 + day_of_year``. Substitute ``SCCDOFFLINE`` or ``COLD``
+for ``{method}``.
 
-S-CCD:
+* S-CCD uses 1 for disturbance and 2 for recovery.
+* COLD uses 1 for disturbance, 2 for regrowth and 3 for restoration.
 
-(1) {year}_break_map_SCCDOFFLINE.tif: Annual disturbance date and type
-    map
-
-| Pixel value = disturbance_type × 1000 + day_of_year
-| Disturbance types (S-CCD):
-|   1 - Disturbance
-|   2 - Recovery
-
-(2) first_disturbance_map_SCCDOFFLINE.tif: First disturbance map (year
-    of first disturbance)
-
-(3) recent_disturbance_map_SCCDOFFLINE.tif: Recent disturbance map (year
-    of latest disturbance)
-
-COLD:
-
-(1) {year}_break_map_COLD.tif: Annual disturbance date and type map
-
-| Pixel value = disturbance_type × 1000 + day_of_year
-| Disturbance types (COLD):
-|   1 - Disturbance
-|   2 - Regrowth   3 - Restoration
-
-(2) first_disturbance_map_COLD.tif: First disturbance map (year of first
-    disturbance)
-
-(3) recent_disturbance_map_COLD.tif: Recent disturbance map (year of
-    latest disturbance)
+``first_disturbance_map_{method}.tif`` and
+``recent_disturbance_map_{method}.tif`` give the years of the first
+and most recent disturbances, respectively.
 
 Notes
 -----
@@ -298,11 +254,11 @@ Notes
 Result examples
 ---------------
 
-First Disturbance Map (COLD):
+First disturbance map (COLD)
 
 |image1|
 
-First Disturbance Map (SCCD):
+First disturbance map (S-CCD)
 
 |image2|
 

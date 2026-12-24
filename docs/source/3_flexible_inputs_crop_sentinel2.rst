@@ -1,6 +1,8 @@
 Lesson 3: flexible mode
 =======================
 
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/3_flexible_inputs_crop_sentinel2.ipynb>`__  ·  :doc:`中文 <ch3_flexible_inputs_crop_sentinel2>`
+
 **Author: Su Ye (remotesensingsuy@gmail.com)**
 
 **Time series datasets: Sentinel-2**
@@ -9,7 +11,7 @@ Lesson 3: flexible mode
 
 The standard CCDC approaches only supports seven Landsat bands as
 inputs. ``pyxccd`` provides a “flexible mode” for COLD
-(``cold_detect_flex``) and S-CCD (``cold_detect_flex``) , which allows
+(``cold_detect_flex``) and S-CCD (``sccd_detect_flex``), which allows
 for inputting any combination of bands, index or multisensor time
 series.
 
@@ -449,21 +451,18 @@ input. We will start from inputting all Sentinel-2 bands for
 .. image:: 3_flexible_inputs_crop_sentinel2_files/3_flexible_inputs_crop_sentinel2_1_0.png
 
 
-There is no monitoring model yet for S-CCD after the second break (i.e.,
-``nrt_mode`` is 2). So no fitting curve after 2024 is shown for this
-case.
+After the second break, S-CCD queues observations for the next
+segment. The plot has no fitted S-CCD curve beyond that break because
+the next monitoring model has not been initialized.
 
-Compared to the standard cold_detect and sccd_detect, the flexible
-versions (``cold_detect_flex`` and ``sccd_detect_flex``) require users
-to explicitly specify lambda and Tmask band indices:
+Both ``cold_detect_flex`` and ``sccd_detect_flex`` require ``lam``.
+Both Tmask indices default to 1. Set these one-based indices to match
+the order of the input bands.
 
-(1) *Lambda*: Users must provide a ``lambda`` value because different
-    sensors may have different reflectance value ranges. If the input
-    data is scaled to [0, 10000], we recommend using the default CCDC
-    setting (``lambda=20``). In general, lambda should be scaled
-    relative to the actual input range compared to the default Landsat
-    range (10,000). For example, if the input range is [0, 20000], the
-    new lambda will be 20 \* 20000 / 10000 = 40.
+(1) *Regularization*. For reflectance scaled to 0–10,000, start with
+    ``lam=20``. If you double the scale to 0–20,000, try ``lam=40``.
+    The flexible S-CCD interface also accepts one value per band, as
+    shown in :doc:`9_phenology_extraction_hls`.
 
 (2) *Tmask band indices*: In the standard functions, Tmask is hard-coded
     to use the Green and SWIR1 bands (i.e., ``tmask_b1_index = 2``,
@@ -473,27 +472,19 @@ to explicitly specify lambda and Tmask band indices:
     parameters, since sensors such as Sentinel-2 or alternative
     preprocessed datasets may use different band orders.
 
-COLD and S-CCD both detects two breaks relating to crop dynamic for this
-case. The first break in 2021 is associated with **the cropland being
-left fallow in the autumn of 2021 (characterized by low NIR)**. The
-second break in 2024 is possibly related to **the crop type or variate
-change as NIR is obviously larger than the normal for the second growing
-season**.
+Both methods detect two breaks. Low NIR reflectance in autumn 2021
+is consistent with a fallow period. Higher NIR reflectance during
+the second growing season in 2024 may indicate a change in crop
+type or variety.
 
 Trimodal S-CCD
 --------------
 
-In the above example, S-CCD shows a weaker fit compared to COLD,
-resulting a failure for detecting the second break that COLD detects due
-to the increased RMSE. The main reason for here is that this
-agricultural land has **two growing cycles per year**, while the
-standard S-CCD models seasonality with only two components (annual and
-semiannual), prioritizing computational efficiency and minimal storage.
-By contrast, COLD incorporates three components (annual, semiannual, and
-four-month cycles), which allows for more accurate fitting in cases with
-two growing seasons. To address this, the flexible mode of S-CCD
-provides a ``trimodal`` option, **enabling users to include the
-four-month cycle and achieve better curve fitting for cropland pixels**.
+This field has two growing seasons each year. The two methods place
+the second break on slightly different dates. Standard S-CCD uses
+annual and semiannual components. Set ``trimodal=True`` in the flexible
+interface to add a four-month harmonic, then compare how the curves
+fit the two growing seasons.
 
 .. code:: ipython3
 
@@ -596,6 +587,5 @@ COLD or S-CCD to enhance cropland monitoring. Beyond improving the
 robustness of break detection, the fitted harmonic model (i.e., eight
 harmonic coefficients) from EVI or NDVI is highly valuable for
 characterizing cropping intensity, monitoring growth stages, and serving
-as a proxy for yield estimation. An application of the EVI harmonic
-model for crop phenology monitoring will be demonstrated in Lesson 9
-(Phenology).
+as a proxy for yield estimation. For an example of crop phenology estimation from EVI,
+see :doc:`9_phenology_extraction_hls`.

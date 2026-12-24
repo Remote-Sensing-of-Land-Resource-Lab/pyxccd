@@ -1,6 +1,8 @@
 第1课：使用 COLD 和 S-CCD 检测干扰
 =====================================================
 
+`查看原始 Notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/1_break_detection_fire_hls.ipynb>`__  ·  :doc:`English <1_break_detection_fire_hls>`
+
 **作者: 叶粟 (remotesensingsuy@gmail.com)**
 
 **时间序列数据集: Harmonized Landsat-Sentinel (HLS) 数据集**
@@ -350,6 +352,8 @@ Lambda
 
 S-CCD
 -----
+
+本例调用 :func:`~pyxccd.ccd.sccd_detect` 时沿用默认的 ``min_rmse_global=True``，使用本次调用可用的全部晴空观测估计最小 RMSE。若设为 ``False``，模型会在每个新分段初始化时估计最小 RMSE，并在监测期间保持该值不变。此开关不影响积雪处理。
 
 随机连续变化检测（Stochastic Continuous Change Detection, S-CCD）是连续变化检测与分类（CCDC）框架的一个高级变体（Ye 等人, 2021），旨在提高地表变化检测的时效性和可解释性。与原始 CCDC 对整个 Landsat 或 Harmonized Landsat-Sentinel (HLS) 时间序列拟合确定性谐波和线性模型不同，S-CCD 引入了一种随机更新机制，允许模型随着新的卫星观测数据的到来而动态演化。
 
