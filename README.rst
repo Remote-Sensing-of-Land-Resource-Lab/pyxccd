@@ -275,7 +275,7 @@ China using harmonized Landsat and Sentinel-2 dataset. *Remote Sensing of
 Environment*, **342**, 115461.
 
 (6) Ye, S., Hu, Y., & Chu, T. (2026). Efficient continuous land change monitoring 
-with pyxccd and S-CCD 2.0.*Science of Remote Sensing*, 100560.
+with pyxccd and S-CCD 2.0. *Science of Remote Sensing*, 100560.
 
 
 **Applications and Studies by Other Researchers:**
@@ -317,11 +317,11 @@ cuttings using satellite image time series with a Kalman filter. *IEEE Journal
 of Selected Topics in Applied Earth Observations and Remote Sensing*.
 
 
-
-
 *Last updated: October 31, 2026.*
 
-8. Operational monitoring system using pyxccd:
+
+8. Operational system built upon pyxccd:
+----------------------------------------
 
 `ForestWatchChina <https://forestwatch.com.cn/>`_: NRT forest disturbance monitoring for China
 
