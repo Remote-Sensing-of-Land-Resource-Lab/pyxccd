@@ -1,92 +1,116 @@
-Lesson 0: introduction
-======================
+Lesson 0: getting started with pyxccd
+=====================================
 
-**Author: Su Ye (remotesensingsuy@gmail.com)**
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/0_intro.ipynb>`__  ·  :doc:`中文 <ch0_intro>`
 
-This tutorial was made to present the examples for using ``pyxccd`` for
-multiple remote sensing and ecological applications using multi-source
-time-series datasets.
+**Author** Su Ye (remotesensingsuy@gmail.com)
 
-Special thanks to Tianjia Chu, Ronghua Liao, Yingchu Hu, and Yulin Jiang
-for preparing tutorial datasets.
+These notebooks use satellite time series to detect disturbances, follow
+seasonal change and evaluate the results. Thanks to Tianjia Chu, Ronghua
+Liao, Yingchu Hu and Yulin Jiang for preparing the tutorial data.
 
-Preparation
------------
+Prepare the environment
+-----------------------
 
-First, please install ``pyxccd``. In a Jupyter notebook cell, run:
+Start with :doc:`installation`. In the Python environment used by Jupyter,
+install the plotting and data analysis packages:
 
-::
+.. code:: console
 
-   pip install pyxccd
+   python -m pip install numpy pandas matplotlib seaborn
 
-Additionally, you need to install the visualization package:
+Use a build of pyxccd that matches the
+`devel notebooks <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/tree/devel/tutorials/notebooks>`__.
+A release that predates a function in the examples may fail at import time.
+Check the version and the location of the package in your notebook kernel:
 
-::
+.. code:: python
 
-   pip install seaborn
+   import pyxccd
+   print(pyxccd.__version__, pyxccd.__file__)
 
-Download the recent source codes of
-`pyxccd <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd>`__
-in the devel branch, unzipped it, and under the directory
-``/pyxccd/tutorial``, the directory should look like:
+Download the `devel branch <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/archive/refs/heads/devel.zip>`__
+and keep this directory structure:
 
-::
+.. code:: text
 
-   └── notebooks
-   └── datasets
+   pyxccd-devel/
+   └── tutorials/
+       ├── datasets/
+       └── notebooks/
+           └── picture/
 
-Learning Pyxccd with Examples
------------------------------
+Run the examples from ``tutorials/``. If the kernel starts in
+``tutorials/notebooks/``, use ``%cd ..`` once before the first cell.
+Most examples look for ``datasets/`` under the current working directory.
+Lessons 4 and 10 link to separate downloads. Lesson 12 provides all inputs
+in the notebook itself.
 
-To illustrate the utilities of pyxccd, we prepared multiple notebook
-examples using multivariate satellite-based time series across a wide
-range of applications in this tutorial:
+Choose a lesson
+---------------
 
-+---------+------------+---------------+------------+------------+------------+---------+
-| No.     | Topics     | Applications  | Location   | Time       | Resolution | Density |
-|         |            |               |            | series     |            |         |
-+=========+============+===============+============+============+============+=========+
-| 1       | Break      | Forest fire   | Sichuan,   | HLS2.0     | 30m        | 2-3     |
-|         | detection  |               | China      |            |            | days    |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 2       | Parameter  | Forest        | CO & MA,   | Landsat    | 30m        | 8-16    |
-|         | selection  | Insects       | United     |            |            | days    |
-|         |            |               | States     |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 3       | Flexible   | Crop dynamics | Henan,     | Sentinel-2 | 10m        | 5 days  |
-|         | choice for |               | China      |            |            |         |
-|         | inputs     |               |            |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 4       | Tile-based | General       | Zhejiang,  | HLS2.0     | 30m        | 2-3     |
-|         | processing | disturbances  | China      |            |            | days    |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 5       | State      | Greening      | Tibet,     | MODIS      | 500m       | 16 days |
-|         | analysis 1 |               | China      |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 5       | State      | Precipitation | Arctic     | GPCP       | 2.5°       | Monthly |
-|         | analysis 2 | seasonality   |            |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 6       | Anomalies  | Agricultural  | Rajasthan, | GOSIF      | 0.05°      | 8 days  |
-|         | vs. breaks | drought       | India      |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 7       | Near       | Forest        | Sichuan,   | HLS2.0     | 30m        | 2-3     |
-|         | real-time  | logging       | China      |            |            | days    |
-|         | monitoring |               |            |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
-| 8       | Gap        | Soil moisture | Henan,     | FY3B       | 25km       | Daily   |
-|         | filling    |               | China      |            |            |         |
-+---------+------------+---------------+------------+------------+------------+---------+
+.. list-table::
+   :header-rows: 1
+   :widths: 8 38 29 25
 
-Note:
+   * - Lesson
+     - Task
+     - Example
+     - Data
+   * - 1
+     - Detect a break
+     - Forest fire, Sichuan
+     - HLS, 30 m, 2–3 days
+   * - 2
+     - Tune detection parameters
+     - Insect damage, Colorado and Massachusetts
+     - Landsat, 30 m, 8–16 days
+   * - 3
+     - Select bands and indices
+     - Crop dynamics, Henan
+     - Sentinel-2, 10 m, 5 days
+   * - 4
+     - Process an image tile
+     - Disturbance maps, Zhejiang
+     - HLS, 30 m, 2–3 days
+   * - 5
+     - Interpret fitted states
+     - Greening in Tibet and Arctic precipitation
+     - MODIS (500 m, 16 days) and GPCP (2.5°, monthly)
+   * - 6
+     - Distinguish anomalies from breaks
+     - Agricultural drought, Rajasthan
+     - GOSIF, 0.05°, 8 days
+   * - 7
+     - Update a model as observations arrive
+     - Logging, Sichuan
+     - HLS, 30 m, 2–3 days
+   * - 8
+     - Fill gaps across breaks
+     - Soil moisture, Henan
+     - FY3B, 25 km, daily
+   * - 9
+     - Extract seasonal transitions
+     - Vegetation phenology
+     - HLS EVI
+   * - 10
+     - Evaluate events and runtime
+     - Reference disturbances
+     - Landsat validation plots
+   * - 11
+     - Filter candidate breaks with PCBF
+     - Spectral recovery
+     - Landsat reflectance
+   * - 12
+     - Estimate map accuracy and class areas
+     - Fire and logging
+     - Synthetic stratified sample
 
-(1) The tutorial primarily provides pixel-based time series examples for
-    educational purposes; however, in practical applications, analyses
-    are typically performed on image-based datasets. In Lesson 4, we
-    will specifically demonstrate the procedures for applying pyxccd to
-    real-world image-based time series;
+For examples of single-pixel analysis, start with Lesson 1. For image
+processing, go to Lesson 4. To score detected events against reference
+intervals, use Lesson 10. To estimate how much area each mapped class
+represents after accounting for classification errors, use Lesson 12.
 
-(2) All date columns in the tutorial are formatted as Gregorian
-    proleptic ordinal numbers, representing the number of days elapsed
-    since 0001-01-01. Users can convert the ordinal date format to
-    human-readable date format using the Python function
-    ``datetime.date.fromordinal()``.
+Many pyxccd dates are Python ordinals, where 1 is 1 January of year 1.
+Convert positive values with ``datetime.date.fromordinal(int(value))``.
+Check for a zero sentinel before converting missing dates.

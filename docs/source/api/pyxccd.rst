@@ -16,6 +16,9 @@ Submodules
    :maxdepth: 4
 
    pyxccd.ccd
+   pyxccd.phenology
+   pyxccd.pcbf
+   pyxccd.accuracy
    pyxccd.pyclassifier
    pyxccd.utils
    pyxccd.common

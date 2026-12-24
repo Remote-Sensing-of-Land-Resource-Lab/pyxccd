@@ -1,6 +1,8 @@
 Lesson 1: detecting disturbances using COLD and S-CCD
 =====================================================
 
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/1_break_detection_fire_hls.ipynb>`__  ·  :doc:`中文 <ch1_break_detection_fire_hls>`
+
 **Author: Su Ye (remotesensingsuy@gmail.com)**
 
 **Time series datasets: Harmonized Landsat-Sentinel (HLS) datasets**
@@ -413,6 +415,13 @@ which was based upon numerous preliminary tests.
 
 S-CCD
 -----
+
+The example below calls :func:`~pyxccd.ccd.sccd_detect` with the default
+``min_rmse_global=True``. S-CCD estimates the minimum RMSE once from
+all clear observations available to this call. With ``False`` it uses
+the initialization observations of each new segment and keeps the
+estimate fixed during monitoring. This option does not affect snow
+processing.
 
 Stochastic Continuous Change Detection (S-CCD) is an advanced variant of
 the Continuous Change Detection and Classification (CCDC) framework (Ye

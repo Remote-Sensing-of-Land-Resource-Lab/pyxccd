@@ -440,7 +440,8 @@ def single_image_stacking(
     folder: str,
 ):
     """
-    unzip single image, convert bit-pack qa to byte value, and save as numpy
+    Unpack an image, convert bit-packed QA values to bytes and save the array.
+
     :param tmp_path: tmp folder to save unzip image
     :param source_dir: image folder save source zipped files
     :param out_dir: the folder to save result
@@ -1386,12 +1387,12 @@ def checkfinished_step3_nopartition(out_dir):
 
 def get_extent(extent_geojson, res, buf=0):
     """
-    read shapefile of a tile from an S3 bucket, and convert projection to be aligned with sample image.
-    arg:
-        'extent_geojson': sharply geojson object
-        res: planet resolution
-    return:
-        (float, float, float, float), (int, int)) tuple
+    Align a bounding box to a whole number of pixels at the given resolution.
+
+    :param extent_geojson: GeoJSON object containing a four-value ``bbox``.
+    :param res: Pixel size in the coordinate units of the bounding box.
+    :param buf: Padding on each side, measured in pixels.
+    :return: Bounds ``(xmin, xmax, ymin, ymax)`` and size ``(rows, columns)``.
     """
     # txmin = min([row[0] for row in extent_geojson['coordinates'][0]]) - res / 2.0
     # txmax = max([row[0] for row in extent_geojson['coordinates'][0]]) + res / 2.0

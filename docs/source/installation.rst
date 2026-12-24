@@ -77,7 +77,7 @@ with other libraries. These can be obtained manually via:
 **Option 1: Install in development mode**
 
 For details on installing in development mode see the
-`developer install instructions <docs/source/developer_install.rst>`_.
+:doc:`developer install instructions <developer_install>`.
 
 We note that all steps in the above document and other minor details are
 consolidated in the ``run_developer_setup.sh`` script.

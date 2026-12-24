@@ -1,6 +1,8 @@
 Lesson 5: state analysis
 ========================
 
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/5_state_analysis_greenning%26precipitation_coarse.ipynb>`__  ·  :doc:`中文 <ch5_state_analysis_greenning&precipitation_coarse>`
+
 **Author: Su Ye (remotesensingsuy@gmail.com)**
 
 **Time series datasets: MODIS & GPCP**
@@ -109,59 +111,7 @@ Greenning trend analysis
 .. code:: text
     :class: output-block
 
-
-    ---------------------------------------------------------------------------
-
-    ValueError                                Traceback (most recent call last)
-
-    Cell In[1], line 27
-         24 data.loc[:, "dates"] = ordinal_dates
-         26 dates, ndvi, qas = data.to_numpy().copy().T
-    ---> 27 print(sccd_detect_flex(dates, ndvi, qas, lam=20, state_intervaldays=1))
-    
-
-    File c:\Users\dell\env_collect\py311_geo\Lib\site-packages\pyxccd\ccd.py:929, in sccd_detect_flex(dates, ts_stack, qas, lam, p_cg, conse, pos, b_c2, output_anomaly, anomaly_pcg, anomaly_conse, state_intervaldays, tmask_b1_index, tmask_b2_index, fitting_coefs, trimodal)
-        915 _validate_params(
-        916     func_name="sccd_detect_flex",
-        917     p_cg=p_cg,
-       (...)
-        926     trimodal=trimodal,
-        927 )
-        928 # make sure it is c contiguous array and 64 bit
-    --> 929 dates, ts_stack, qas = _validate_data_flex(dates, ts_stack, qas)
-        930 valid_num_scenes = ts_stack.shape[0]
-        931 nbands = ts_stack.shape[1] if ts_stack.ndim > 1 else 1
-    
-
-    File c:\Users\dell\env_collect\py311_geo\Lib\site-packages\pyxccd\ccd.py:138, in _validate_data_flex(dates, ts_data, qas)
-        126 """
-        127 validate and forcibly change the data format
-        128 Parameters
-       (...)
-        135 ----------
-        136 """
-        137 check_consistent_length(dates, ts_data, qas)
-    --> 138 check_1d(dates, "dates")
-        139 check_1d(qas, "qas")
-        141 dates = dates.astype(dtype=numpy.int64, order="C")
-    
-
-    File c:\Users\dell\env_collect\py311_geo\Lib\site-packages\pyxccd\_param_validation.py:663, in check_1d(array, var_name)
-        654     raise ValueError(
-        655         "Expected 1D array for input {}, but got {}D".format(var_name, array.ndim)
-        656     )
-        658 if (
-        659     (array.dtype != "int64")
-        660     and (array.dtype != "int32")
-        661     and (array.dtype != "int16")
-        662 ):
-    --> 663     raise ValueError(
-        664         "Expected int16, int32, int64 for the input, but got {}".format(array.dtype)
-        665     )
-    
-
     ValueError: Expected int16, int32, int64 for the input, but got object
-
 
 Oops, we got the error “Expected int16, int32, int64 for the input, but
 got object”. This is because is that the datatype for NDVI is double
@@ -479,8 +429,8 @@ amplitude.
 
 .. image:: 5_state_analysis_greenning&precipitation_coarse_files/5_state_analysis_greenning&precipitation_coarse_9_0.png
 
-Lambda
-~~~~~~~~~~~
+Regularization with lam
+~~~~~~~~~~~~~~~~~~~~~~~
 
 Unfortunately, we only observed a subtle increase in the amplitude of
 the semi-annual cycle toward the end of the time series. Further
@@ -942,4 +892,3 @@ using the precipitation datasets:
 
 
 .. image:: 5_state_analysis_greenning&precipitation_coarse_files/5_state_analysis_greenning&precipitation_coarse_16_0.png
-

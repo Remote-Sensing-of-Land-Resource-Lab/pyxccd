@@ -1,6 +1,8 @@
 Lesson 2: parameter specification
 =================================
 
+`Open the source notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/2_parameter_selection_insect_landsat.ipynb>`__  ·  :doc:`中文 <ch2_parameter_selection_insect_landsat>`
+
 **Author: Su Ye (remotesensingsuy@gmail.com)**
 
 **Time series datasets: Landsat 5,7,8 dataset**

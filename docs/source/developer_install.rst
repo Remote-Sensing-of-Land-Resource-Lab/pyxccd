@@ -1,4 +1,9 @@
-We must also manually install the Python build dependencies. This is done via:
+:orphan:
+
+Development installation
+========================
+
+Install the Python build dependencies from the repository root.
 
 .. code:: bash
 

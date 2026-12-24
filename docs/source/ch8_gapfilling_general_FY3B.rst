@@ -1,6 +1,8 @@
 第8课：顾及断点的数据插补
 =================================
 
+`查看原始 Notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/8_gapfilling_general_FY3B.ipynb>`__  ·  :doc:`English <8_gapfilling_general_FY3B>`
+
 **作者: 叶粟 (remotesensingsuy@gmail.com)**
 
 **时间序列数据集: FY3B 土壤湿度**
@@ -444,6 +446,8 @@ Sensing of Environment, 328, 114841.*
 - 顾及局部波动：S-CCD 在局部时间窗口内自适应地进行模型拟合，使其能够捕捉短期变化，例如本案例中在 2018 年底观察到的局部峰值。
 
 - 处理与土地覆盖动态相关的结构断裂：当土地覆盖发生变化时，现有的模型系数可能变得无效。包括 S-CCD 在内的类似 CCDC 的方法会自动重建模型参数以适应这种非平稳条件，从而随时间保持模型的稳健性。
+
+本例将 ``lam`` 设为 0，让拟合曲线更贴近观测值。减弱正则化也可能增加误检断点的风险。每次运行会重新随机抽样，因此曲线可能略有变化。
 
 尝试不同的时间密度
 ---------------------------------

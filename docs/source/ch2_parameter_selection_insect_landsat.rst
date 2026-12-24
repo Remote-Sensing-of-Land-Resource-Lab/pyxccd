@@ -1,6 +1,8 @@
 第2课：参数设置
 =================================
 
+`查看原始 Notebook <https://github.com/Remote-Sensing-of-Land-Resource-Lab/pyxccd/blob/devel/tutorials/notebooks/2_parameter_selection_insect_landsat.ipynb>`__  ·  :doc:`English <2_parameter_selection_insect_landsat>`
+
 **作者: 叶粟 (remotesensingsuy@gmail.com)**
 
 **时间序列数据集: Landsat 5,7,8 数据集**
@@ -415,7 +417,7 @@
 
 现在我们尝试通过将 ``p_cg`` 调整为一个更低的值来检测断点。参数 ``p_cg``，代表变化的卡方概率，定义了检测断点的光谱阈值。默认情况下，``p_cg`` 设置为 0.99。在本例中，当我们将 ``p_cg`` 降低到 0.7 时，S-CCD 能够更准确地检测到断点。
 
-值得注意的是，检测到了两个断点：第一个被 ``getcategory_sccd``（基于规则集）自动标记为"恢复"，因此用红线标记。
+值得注意的是，检测到了两个断点：第一个被 ``getcategory_sccd`` （基于规则集）自动标记为"恢复"，因此用红线标记。
 
 .. code:: ipython3
 
